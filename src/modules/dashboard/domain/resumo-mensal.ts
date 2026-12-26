@@ -35,8 +35,16 @@ function hojeFormatado(): string {
 // Categorias auto-preenchidas pelo frontend para transferência e pagamento
 // de fatura (ver FormularioTransacao) — são movimentação de dinheiro entre
 // contas, não "gasto" no sentido de categoria de despesa, então não aparecem
-// no top de categorias do dashboard.
-const CATEGORIAS_OCULTAS_DO_RESUMO = new Set(['Transferência', 'Cartão']);
+// no top de categorias do dashboard. "Fatura" (singular, como o frontend
+// grava em classificacao_1) e "Faturas" idem: pagar a fatura não é gasto
+// novo — o gasto já entrou nas compras que compõem a fatura. A exclusão é
+// antes do slice(0, 5), então a próxima categoria preenche o top 5.
+const CATEGORIAS_OCULTAS_DO_RESUMO = new Set([
+  'Transferência',
+  'Cartão',
+  'Fatura',
+  'Faturas',
+]);
 
 /**
  * Regra pura de agregação do dashboard. Reusa a categorização canônica de

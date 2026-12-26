@@ -242,7 +242,7 @@ describe('calcularResumoMensal', () => {
     expect(resumo.devido).toBe(120);
   });
 
-  it('não mostra "Transferência" nem "Cartão" no top de categorias', () => {
+  it('não mostra "Transferência", "Cartão", "Fatura" nem "Faturas" no top de categorias, e a próxima categoria preenche o top 5', () => {
     const transacoes: Transacao[] = [
       transacao({
         tipo: 'debito',
@@ -262,15 +262,41 @@ describe('calcularResumoMensal', () => {
       }),
       transacao({
         tipo: 'debito',
-        valor: 50,
-        acao: 'compra',
-        classificacao_1: 'Mercado',
+        valor: 999,
+        acao: 'pagamento',
+        classificacao_1: 'Fatura',
+        cartaoDestino: 'nubank',
         data_pagamento: '2026-09-07',
       }),
+      transacao({
+        tipo: 'debito',
+        valor: 888,
+        acao: 'pagamento',
+        classificacao_1: 'Faturas',
+        cartaoDestino: 'nubank',
+        data_pagamento: '2026-09-07',
+      }),
+      // Seis categorias visíveis: com Fatura/Faturas fora antes do corte,
+      // o top 5 é preenchido pelas cinco maiores visíveis (a 6ª fica fora).
+      ...[60, 50, 40, 30, 20, 10].map((valor, indice) =>
+        transacao({
+          tipo: 'debito',
+          valor,
+          acao: 'compra',
+          classificacao_1: `Categoria ${indice + 1}`,
+          data_pagamento: '2026-09-08',
+        }),
+      ),
     ];
 
     const resumo = calcularResumoMensal(transacoes, '2026-09');
 
-    expect(resumo.categorias).toEqual([{ nome: 'Mercado', valor: 50 }]);
+    expect(resumo.categorias).toEqual([
+      { nome: 'Categoria 1', valor: 60 },
+      { nome: 'Categoria 2', valor: 50 },
+      { nome: 'Categoria 3', valor: 40 },
+      { nome: 'Categoria 4', valor: 30 },
+      { nome: 'Categoria 5', valor: 20 },
+    ]);
   });
 });

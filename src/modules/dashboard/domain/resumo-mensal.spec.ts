@@ -276,6 +276,40 @@ describe('calcularResumoMensal', () => {
         cartaoDestino: 'nubank',
         data_pagamento: '2026-09-07',
       }),
+      // Variantes de caixa/espaço/acento também ficam fora (classificacao_1
+      // é texto livre e já foi gravado em maiúsculas, ex.: "FATURA").
+      transacao({
+        tipo: 'debito',
+        valor: 777,
+        acao: 'pagamento',
+        classificacao_1: 'FATURA',
+        cartaoDestino: 'nubank',
+        data_pagamento: '2026-09-07',
+      }),
+      transacao({
+        tipo: 'debito',
+        valor: 666,
+        acao: 'pagamento',
+        classificacao_1: ' fatura ',
+        cartaoDestino: 'nubank',
+        data_pagamento: '2026-09-07',
+      }),
+      transacao({
+        tipo: 'debito',
+        valor: 555,
+        acao: 'transferência',
+        classificacao_1: 'TRANSFERENCIA',
+        cartaoDestino: 'inter',
+        data_pagamento: '2026-09-07',
+      }),
+      transacao({
+        tipo: 'debito',
+        valor: 444,
+        acao: 'pagamento',
+        classificacao_1: 'cartao',
+        cartaoDestino: 'nubank',
+        data_pagamento: '2026-09-07',
+      }),
       // Seis categorias visíveis: com Fatura/Faturas fora antes do corte,
       // o top 5 é preenchido pelas cinco maiores visíveis (a 6ª fica fora).
       ...[60, 50, 40, 30, 20, 10].map((valor, indice) =>

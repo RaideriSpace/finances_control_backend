@@ -39,11 +39,23 @@ function hojeFormatado(): string {
 // grava em classificacao_1) e "Faturas" idem: pagar a fatura não é gasto
 // novo — o gasto já entrou nas compras que compõem a fatura. A exclusão é
 // antes do slice(0, 5), então a próxima categoria preenche o top 5.
+// Comparação normalizada (sem espaços nas pontas, minúsculas, sem acentos):
+// classificacao_1 é texto livre gravado pelo frontend/recorrências e já foi
+// visto em maiúsculas (ex.: "BABYS", "FATURA") — um Set com match exato
+// deixava "FATURA"/" fatura " escaparem para o top 5.
+function normalizarCategoria(nome: string | null | undefined): string {
+  return (nome ?? '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
 const CATEGORIAS_OCULTAS_DO_RESUMO = new Set([
-  'Transferência',
-  'Cartão',
-  'Fatura',
-  'Faturas',
+  'transferencia',
+  'cartao',
+  'fatura',
+  'faturas',
 ]);
 
 /**
@@ -66,7 +78,9 @@ export function calcularResumoMensal(
   const gastos = transacoesMes.filter(
     (transacao) =>
       TRANSACAO_ACOES_SAIDA.includes(transacao.acao) &&
-      !CATEGORIAS_OCULTAS_DO_RESUMO.has(transacao.classificacao_1),
+      !CATEGORIAS_OCULTAS_DO_RESUMO.has(
+        normalizarCategoria(transacao.classificacao_1),
+      ),
   );
 
   const categorias = new Map<string, number>();
